@@ -1,4 +1,7 @@
+using System.IO.Compression;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using Oliver.AndroidSimulator.Helpers;
 using Oliver.AndroidSimulator.Models;
 
 namespace Oliver.AndroidSimulator.Services;
@@ -91,12 +94,86 @@ public sealed class AdbService
         if (downgrade) args.Add("-d");
         args.Add(apk);
         var r = await RunAsync(args, true, TimeSpan.FromMinutes(10), ct);
+        return Interpret(r);
+    }
+
+    private static (bool ok, string message) Interpret(ProcessResult r)
+    {
         var text = r.Combined;
         if (r.Success && text.Contains("Success")) return (true, "Installed successfully.");
         var m = Regex.Match(text, @"Failure \[([^\]]+)\]");
         if (m.Success) return (false, "Installation failed: " + m.Groups[1].Value + Hint(m.Groups[1].Value));
         if (text.Contains("no devices/emulators found")) return (false, "No device is connected. Start an emulator first.");
         return (false, string.IsNullOrWhiteSpace(text) ? "Installation failed." : "Installation failed: " + text.Split('\n').Last(l => l.Trim().Length > 0).Trim());
+    }
+
+    // ---------- .xapk / .apks / .apkm (split APK bundles, optional OBB expansion files)
+    public async Task<(bool ok, string message)> InstallAnyAsync(string? serial, string path, bool replace, bool downgrade, IProgress<SetupProgress>? p, CancellationToken ct)
+    {
+        if (!File.Exists(path)) return (false, "File not found.");
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext == ".apk") return await InstallApkAsync(serial, path, replace, downgrade, ct);
+        if (ext is not (".xapk" or ".apks" or ".apkm")) return (false, "Unsupported file type. Use .apk, .xapk, .apks or .apkm.");
+
+        var tmp = Path.Combine(AppPaths.LocalDir, "tmp", Guid.NewGuid().ToString("N"));
+        try
+        {
+            p?.Report(new SetupProgress(0, "Extracting " + Path.GetFileName(path) + "...", true));
+            await Task.Run(() => ZipFile.ExtractToDirectory(path, tmp), ct);
+
+            var apks = Directory.GetFiles(tmp, "*.apk", SearchOption.AllDirectories)
+                .Where(f => !f.Replace('\\', '/').Contains("/standalones/")).ToList();
+            if (apks.Count == 0) return (false, "No APK files were found inside the package.");
+            apks = FilterSplits(apks);
+            Hub.Log.Info("ADB", $"Bundle contains {apks.Count} APK file(s): " + string.Join(", ", apks.Select(Path.GetFileName)));
+
+            string? pkg = null;
+            var manifest = Path.Combine(tmp, "manifest.json");
+            if (File.Exists(manifest))
+            {
+                try { using var d = JsonDocument.Parse(File.ReadAllText(manifest)); if (d.RootElement.TryGetProperty("package_name", out var pn)) pkg = pn.GetString(); }
+                catch { }
+            }
+
+            var prefix = new List<string>();
+            if (!string.IsNullOrEmpty(serial)) { prefix.Add("-s"); prefix.Add(serial); }
+
+            foreach (var obb in Directory.GetFiles(tmp, "*.obb", SearchOption.AllDirectories))
+            {
+                var name = Path.GetFileName(obb);
+                var owner = pkg ?? Regex.Match(name, @"^(?:main|patch)\.\d+\.(.+)\.obb$").Groups[1].Value;
+                if (string.IsNullOrEmpty(owner)) { Hub.Log.Warn("ADB", "Could not determine package for " + name + "; skipping OBB."); continue; }
+                p?.Report(new SetupProgress(30, "Copying expansion file " + name + "...", true));
+                var dir = "/sdcard/Android/obb/" + owner;
+                await RunAsync(prefix.Concat(new[] { "shell", "mkdir", "-p", dir }), true, TimeSpan.FromSeconds(30), ct);
+                var push = await RunAsync(prefix.Concat(new[] { "push", obb, dir + "/" + name }), true, TimeSpan.FromMinutes(30), ct);
+                if (!push.Success) return (false, "Could not copy the OBB file: " + push.Combined);
+            }
+
+            p?.Report(new SetupProgress(60, "Installing " + apks.Count + " APK file(s)...", true));
+            var args = new List<string>(prefix);
+            if (apks.Count == 1) args.Add("install"); else args.Add("install-multiple");
+            if (replace) args.Add("-r");
+            if (downgrade) args.Add("-d");
+            args.AddRange(apks);
+            var r = await RunAsync(args, true, TimeSpan.FromMinutes(15), ct);
+            return Interpret(r);
+        }
+        finally { try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { } }
+    }
+
+    private static readonly Regex AbiRx = new(@"(?:^|[._])(x86_64|x86|arm64_v8a|armeabi_v7a|armeabi)$", RegexOptions.Compiled);
+
+    private static List<string> FilterSplits(List<string> apks)
+    {
+        if (apks.Count <= 1) return apks;
+        string? Abi(string f) { var m = AbiRx.Match(Path.GetFileNameWithoutExtension(f).ToLowerInvariant().Replace('-', '_')); return m.Success ? m.Groups[1].Value : null; }
+        var list = apks.Where(f => !Path.GetFileName(f).Equals("universal.apk", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (list.Count == 0) return apks;
+        var abis = list.Select(Abi).Where(a => a != null).ToHashSet();
+        // The emulator image is x86_64: prefer native splits; otherwise keep ARM ones (Android 11+ images translate ARM).
+        string? keep = abis.Contains("x86_64") ? "x86_64" : abis.Contains("x86") ? "x86" : null;
+        return keep == null ? list : list.Where(f => Abi(f) == null || Abi(f) == keep).ToList();
     }
 
     private static string Hint(string code) => code switch

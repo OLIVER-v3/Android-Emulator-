@@ -18,7 +18,7 @@ public sealed class LogService
     {
         var e = new LogEntry(DateTime.Now, cat, level, msg);
         var d = Application.Current?.Dispatcher;
-        if (d == null || d.CheckAccess()) Append(e); else d.BeginInvoke(() => Append(e));
+        if (d == null || d.CheckAccess()) Append(e); else d.InvokeAsync(() => Append(e));
         try { lock (_fileLock) File.AppendAllText(Path.Combine(AppPaths.LogDir, "oliver.log"), $"{e.Time:s} [{cat}] [{level}] {msg}{Environment.NewLine}"); } catch { }
     }
 
@@ -31,6 +31,6 @@ public sealed class LogService
     public void Clear()
     {
         var d = Application.Current?.Dispatcher;
-        if (d == null || d.CheckAccess()) Entries.Clear(); else d.BeginInvoke(() => Entries.Clear());
+        if (d == null || d.CheckAccess()) Entries.Clear(); else d.InvokeAsync(() => Entries.Clear());
     }
 }

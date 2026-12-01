@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Windows;
+using Oliver.AndroidSimulator.Helpers;
 
 namespace Oliver.AndroidSimulator.Services;
 
@@ -24,7 +25,7 @@ public sealed class EmulatorService : IDisposable
             FileName = Hub.Env.EmulatorPath, UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true
         };
-        foreach (var a in new[] { "-avd", avdName, "-netdelay", "none", "-netspeed", "full" }) psi.ArgumentList.Add(a);
+        foreach (var a in BuildArgs(avdName)) psi.ArgumentList.Add(a);
         foreach (var kv in Hub.Env.BuildEnv()) psi.Environment[kv.Key] = kv.Value;
 
         var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
@@ -33,6 +34,7 @@ public sealed class EmulatorService : IDisposable
         p.Exited += (_, _) =>
         {
             _procs.TryRemove(avdName, out Process? _);
+            Hub.GameMode?.OnStopped(avdName);
             Hub.Log.Info("Emulator", $"'{avdName}' exited (code {SafeCode(p)}).");
             RaiseChanged();
         };
@@ -47,7 +49,27 @@ public sealed class EmulatorService : IDisposable
             Hub.Log.Error("Emulator", $"Emulator stopped immediately (exit code {SafeCode(p)}). See the log above. If it mentions virtualization/WHPX, open the Virtualization page.");
             return false;
         }
+        _ = Hub.GameMode.OnStartedAsync(avdName);
         return true;
+    }
+
+    private static List<string> BuildArgs(string avdName)
+    {
+        var s = Hub.Settings.Current;
+        var a = new List<string> { "-avd", avdName, "-netdelay", "none", "-netspeed", "full", "-accel", "on" };
+        // "host" uses the real GPU through OpenGL (much smoother than software rendering).
+        if (!string.IsNullOrWhiteSpace(s.GpuMode) && s.GpuMode != "auto") { a.Add("-gpu"); a.Add(s.GpuMode); }
+        // Old Intel drivers lack the required Vulkan level; skip Vulkan so the emulator does not fall back to a slow software path.
+        a.Add("-feature"); a.Add("-Vulkan");
+        int cores = s.CpuCores > 0 ? s.CpuCores : HardwareInfo.AutoCores;
+        a.Add("-cores"); a.Add(cores.ToString());
+        if (s.DisableBootAnimation) a.Add("-no-boot-anim");
+        if (s.NoAudio) a.Add("-no-audio");
+        if (s.ColdBoot) a.Add("-no-snapshot-load");
+        if (s.NoSnapshotSave) a.Add("-no-snapshot-save");
+        // Cameras are never needed for games and cost CPU.
+        a.Add("-camera-back"); a.Add("none"); a.Add("-camera-front"); a.Add("none");
+        return a;
     }
 
     public async Task StopAsync(string avdName, CancellationToken ct = default)
@@ -100,10 +122,11 @@ public sealed class EmulatorService : IDisposable
 
     private static bool SafeExited(Process p) { try { return p.HasExited; } catch { return true; } }
     private static int SafeCode(Process p) { try { return p.ExitCode; } catch { return -1; } }
-    private void RaiseChanged() => Application.Current?.Dispatcher.BeginInvoke(() => Changed?.Invoke());
+    private void RaiseChanged() => Application.Current?.Dispatcher.InvokeAsync(() => Changed?.Invoke());
 
     public void Dispose()
     {
         foreach (var p in _procs.Values) { try { if (!p.HasExited) p.Kill(true); } catch { } }
+        Hub.GameMode?.Dispose();
     }
 }

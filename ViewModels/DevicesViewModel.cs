@@ -35,11 +35,13 @@ public sealed class DevicesViewModel : BusyViewModel, IPage
     public ICommand StopCommand { get; }
     public ICommand RestartCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand OptimizeCommand { get; }
+    public ICommand OptimizeAllCommand { get; }
 
     public DevicesViewModel()
     {
         var s = Hub.Settings.Current;
-        _ram = RamOptions.Contains(s.EmulatorRamMb) ? s.EmulatorRamMb : 2048;
+        _ram = RamOptions.Contains(s.EmulatorRamMb) ? s.EmulatorRamMb : 4096;
         _storage = StorageOptions.Contains(s.StorageMb) ? s.StorageMb : 8192;
         _res = ResolutionOption.Find(s.Resolution);
         CreateCommand = new AsyncCommand(CreateAsync, () => IsNotBusy);
@@ -48,6 +50,12 @@ public sealed class DevicesViewModel : BusyViewModel, IPage
         StopCommand = new AsyncCommand(() => Devices.StopAsync(Devices.Selected));
         RestartCommand = new AsyncCommand(() => Devices.RestartAsync(Devices.Selected));
         RefreshCommand = new AsyncCommand(OnNavigatedToAsync);
+        OptimizeCommand = new AsyncCommand(async () => { var a = Devices.Selected; if (a != null && await Hub.Avd.OptimizeAsync(a)) await Devices.RefreshAsync(); });
+        OptimizeAllCommand = new AsyncCommand(async () =>
+        {
+            foreach (var a in Devices.Items.ToList()) await Hub.Avd.OptimizeAsync(a);
+            await Devices.RefreshAsync();
+        });
     }
 
     public async Task OnNavigatedToAsync()

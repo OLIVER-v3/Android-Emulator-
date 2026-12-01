@@ -22,6 +22,6 @@ public partial class ConsoleView : UserControl
     private void ScrollToEnd()
     {
         if (DataContext is ConsoleViewModel { AutoScroll: true } && Log.Items.Count > 0)
-            Log.Dispatcher.BeginInvoke(() => { if (Log.Items.Count > 0) Log.ScrollIntoView(Log.Items[^1]); }, System.Windows.Threading.DispatcherPriority.Background);
+            Log.Dispatcher.InvokeAsync(() => { if (Log.Items.Count > 0) Log.ScrollIntoView(Log.Items[^1]); }, System.Windows.Threading.DispatcherPriority.Background);
     }
 }

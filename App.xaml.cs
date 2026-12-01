@@ -11,6 +11,8 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
         TaskScheduler.UnobservedTaskException += (_, a) => { Hub.Log?.Error("App", "Background error: " + a.Exception.GetBaseException().Message); a.SetObserved(); };
         Hub.Init();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Hub.GameMode?.RestoreSystem();
+        AppDomain.CurrentDomain.UnhandledException += (_, _) => Hub.GameMode?.RestoreSystem();
         ThemeService.Apply(Hub.Settings.Current.Theme);
         base.OnStartup(e);
     }

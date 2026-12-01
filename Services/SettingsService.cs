@@ -15,6 +15,17 @@ public sealed class SettingsService
     {
         try { if (File.Exists(AppPaths.SettingsFile)) Current = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppPaths.SettingsFile)) ?? new(); }
         catch { Current = new(); }
+        Migrate();
+    }
+
+    // v2: better defaults for gaming (4 GB RAM, 16 GB storage) - only raises old low values, never lowers.
+    private void Migrate()
+    {
+        if (Current.SettingsVersion >= 2) return;
+        Current.EmulatorRamMb = Math.Max(Current.EmulatorRamMb, 4096);
+        Current.StorageMb = Math.Max(Current.StorageMb, 16384);
+        Current.SettingsVersion = 2;
+        Save();
     }
 
     public void Save()

@@ -14,6 +14,7 @@ public static class Hub
     public static EmulatorService Emulator = null!;
     public static VirtualizationService Virtualization = null!;
     public static DeviceStore Devices = null!;
+    public static GameModeService GameMode = null!;
     /// <summary>Navigation callback set by the main view model (argument = page title).</summary>
     public static Action<string>? Navigate;
 
@@ -27,6 +28,7 @@ public static class Hub
         Sdk = new SdkSetupService();
         Adb = new AdbService();
         Avd = new AvdService();
+        GameMode = new GameModeService();
         Emulator = new EmulatorService();
         Virtualization = new VirtualizationService();
         Devices = new DeviceStore();

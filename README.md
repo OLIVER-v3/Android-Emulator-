@@ -14,3 +14,9 @@ Windows 10/11 x64, CPU virtualization enabled (BIOS/UEFI) and Windows Hypervisor
 ## Layout
 `Views/` XAML UI · `ViewModels/` MVVM logic · `Models/` data · `Services/` SDK, AVD, Emulator, ADB, virtualization · `Helpers/` commands, process utils · `Assets/Styles.xaml` neon dark theme.
 Settings: `%AppData%\OLIVER\settings.json` · Logs: `%AppData%\OLIVER\logs\oliver.log`.
+
+## v1.1 - Game Mode (Core i5 7th gen / 16 GB RAM / 256 GB SSD)
+- Better defaults: 4 GB RAM, 16 GB storage, 720x1600 resolution, GPU `host`, cores = physical cores - 1 (3 on a 4-core i5), cameras off.
+- **Game Mode** (Settings): hides Android's on-screen keyboard (uses the PC keyboard), hides the mouse cursor while the emulator window is in front, High-performance power plan, higher emulator priority, faster animations. All restored when the emulator closes.
+- **Optimize for Games** (Virtual Devices): applies the profile to an existing phone (backup: `config.ini.oliver.bak`). Stop the phone first, then start it again.
+- Settings -> **Apply i5 7th gen / 16 GB preset** sets everything in one click.

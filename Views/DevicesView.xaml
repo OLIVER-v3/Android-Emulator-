@@ -57,6 +57,8 @@
               <Button Content="Restart" Command="{Binding RestartCommand}" Style="{StaticResource GhostButton}"/>
               <Button Content="Delete" Command="{Binding DeleteCommand}" Style="{StaticResource GhostButton}"/>
               <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource GhostButton}"/>
+              <Button Content="Optimize for Games" Command="{Binding OptimizeCommand}" Style="{StaticResource GhostButton}"/>
+              <Button Content="Optimize All" Command="{Binding OptimizeAllCommand}" Style="{StaticResource GhostButton}"/>
             </WrapPanel>
           </StackPanel>
         </Border>

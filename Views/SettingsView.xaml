@@ -32,6 +32,39 @@
       </Border>
       <Border Style="{StaticResource Card}">
         <StackPanel>
+          <TextBlock Text="Emulator Performance" Style="{StaticResource CardTitle}"/>
+          <TextBlock Text="For a smooth emulator use GPU mode 'host' (or 'angle_indirect' if it crashes), auto cores and 4096 MB RAM. Changes apply the next time a device starts." Style="{StaticResource Muted}"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="GPU mode" Style="{StaticResource FieldLabel}"/><ComboBox ItemsSource="{Binding GpuModes}" SelectedItem="{Binding GpuMode}"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="CPU cores (0 = auto)" Style="{StaticResource FieldLabel}"/><ComboBox ItemsSource="{Binding CoreOptions}" SelectedItem="{Binding CpuCores}"/></StackPanel>
+          </Grid>
+          <WrapPanel Margin="0,6,0,0">
+            <CheckBox Content="Skip boot animation" IsChecked="{Binding DisableBootAnimation}"/>
+            <CheckBox Content="Mute audio" IsChecked="{Binding NoAudio}"/>
+            <CheckBox Content="Cold boot (ignore saved snapshot)" IsChecked="{Binding ColdBoot}"/>
+            <CheckBox Content="Do not save snapshot on exit (saves SSD space)" IsChecked="{Binding NoSnapshotSave}"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Game Mode" Style="{StaticResource CardTitle}"/>
+          <TextBlock Text="Active while an emulator is open. Everything is restored when it closes." Style="{StaticResource Muted}"/>
+          <TextBlock Text="{Binding PcInfo}" Style="{StaticResource Muted}"/>
+          <WrapPanel Margin="0,6,0,0">
+            <CheckBox Content="Game Mode" IsChecked="{Binding GameMode}"/>
+            <CheckBox Content="Hide on-screen keyboard (use PC keyboard)" IsChecked="{Binding HideOnScreenKeyboard}"/>
+            <CheckBox Content="Hide mouse cursor over the emulator" IsChecked="{Binding HideMouseCursor}"/>
+            <CheckBox Content="High performance power plan" IsChecked="{Binding HighPerformancePower}"/>
+            <CheckBox Content="Higher emulator priority" IsChecked="{Binding BoostPriority}"/>
+            <CheckBox Content="Faster Android animations" IsChecked="{Binding FastAnimations}"/>
+          </WrapPanel>
+          <Button Content="Apply i5 7th gen / 16 GB preset" Command="{Binding PresetCommand}" Style="{StaticResource NeonButton}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
           <TextBlock Text="Theme" Style="{StaticResource CardTitle}"/>
           <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="260" HorizontalAlignment="Left"/>
         </StackPanel>

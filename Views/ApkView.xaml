@@ -5,10 +5,10 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="0,0,10,0">
       <TextBlock Text="APK Installer" Style="{StaticResource PageTitle}"/>
-      <TextBlock Text="Install apps on a running emulator through ADB" Style="{StaticResource SubTitle}"/>
+      <TextBlock Text="Install .apk, .xapk, .apks and .apkm (split bundles + OBB) on a running emulator" Style="{StaticResource SubTitle}"/>
       <Border Style="{StaticResource Card}" Margin="0,18,0,14">
         <StackPanel>
-          <TextBlock Text="APK file" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+          <TextBlock Text="Package file (.apk / .xapk / .apks / .apkm)" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBox Text="{Binding ApkPath, UpdateSourceTrigger=PropertyChanged}"/>

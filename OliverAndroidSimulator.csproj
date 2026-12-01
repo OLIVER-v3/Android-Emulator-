@@ -8,10 +8,11 @@
     <AssemblyName>OLIVER Android Simulator</AssemblyName>
     <RootNamespace>Oliver.AndroidSimulator</RootNamespace>
     <Product>OLIVER Android Simulator</Product>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />

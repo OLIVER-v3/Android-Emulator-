@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Oliver.AndroidSimulator.Helpers;
 using Oliver.AndroidSimulator.Models;
 
 namespace Oliver.AndroidSimulator.Services;
@@ -75,14 +76,60 @@ public sealed class AvdService
 
         var cfg = Path.Combine(AvdHome, r.Name + ".avd", "config.ini");
         if (!File.Exists(cfg)) { Hub.Log.Error("SDK", "AVD was created but config.ini was not found."); return false; }
-        PatchConfig(cfg, new Dictionary<string, string>
-        {
-            ["hw.ramSize"] = r.RamMb.ToString(), ["disk.dataPartition.size"] = r.StorageMb + "M",
-            ["hw.lcd.width"] = r.Resolution.Width.ToString(), ["hw.lcd.height"] = r.Resolution.Height.ToString(), ["hw.lcd.density"] = r.Resolution.Density.ToString()
-        });
+        var values = PerformanceValues(r.RamMb, r.Resolution);
+        values["disk.dataPartition.size"] = r.StorageMb + "M";
+        PatchConfig(cfg, values);
         Hub.Log.Info("SDK", $"Virtual device '{r.Name}' created.");
         return true;
     }
+
+    /// <summary>Config values tuned for smooth games (RAM, CPU, GPU, hardware keyboard, no unused sensors/cameras).</summary>
+    public static Dictionary<string, string> PerformanceValues(int ramMb, ResolutionOption res)
+    {
+        var s = Hub.Settings.Current;
+        int cores = s.CpuCores > 0 ? s.CpuCores : HardwareInfo.AutoCores;
+        return new Dictionary<string, string>
+        {
+            ["hw.ramSize"] = ramMb.ToString(),
+            ["vm.heapSize"] = "512",
+            ["hw.cpu.ncore"] = cores.ToString(),
+            ["hw.gpu.enabled"] = "yes",
+            ["hw.gpu.mode"] = string.IsNullOrWhiteSpace(s.GpuMode) ? "auto" : s.GpuMode,
+            ["hw.keyboard"] = "yes",                 // use the PC keyboard; lets Android hide its on-screen keyboard
+            ["showDeviceFrame"] = "no",
+            ["hw.camera.back"] = "none",
+            ["hw.camera.front"] = "none",
+            ["hw.audioInput"] = "no",
+            ["hw.sensors.proximity"] = "no",
+            ["hw.sensors.magnetic_field"] = "no",
+            ["hw.sensors.humidity"] = "no",
+            ["hw.sensors.pressure"] = "no",
+            ["hw.sensors.temperature"] = "no",
+            ["fastboot.forceColdBoot"] = "no",
+            ["fastboot.forceFastBoot"] = "yes",
+            ["hw.lcd.width"] = res.Width.ToString(),
+            ["hw.lcd.height"] = res.Height.ToString(),
+            ["hw.lcd.density"] = res.Density.ToString(),
+        };
+    }
+
+    /// <summary>Applies the performance profile (Settings: RAM, resolution, GPU, cores) to an existing virtual device.</summary>
+    public Task<bool> OptimizeAsync(AvdInfo a) => Task.Run(() =>
+    {
+        if (Hub.Emulator.IsRunning(a.Name)) { Hub.Log.Error("SDK", "Stop the device before optimizing it."); return false; }
+        var cfg = Path.Combine(a.Path, "config.ini");
+        if (!File.Exists(cfg)) { Hub.Log.Error("SDK", "config.ini not found for '" + a.Name + "'."); return false; }
+        try
+        {
+            var bak = cfg + ".oliver.bak";
+            if (!File.Exists(bak)) File.Copy(cfg, bak);
+            var s = Hub.Settings.Current;
+            PatchConfig(cfg, PerformanceValues(s.EmulatorRamMb, ResolutionOption.Find(s.Resolution)));
+            Hub.Log.Info("SDK", $"Optimized '{a.Name}': {s.EmulatorRamMb} MB RAM, {s.Resolution}, GPU {s.GpuMode}, hardware keyboard on. Backup: config.ini.oliver.bak");
+            return true;
+        }
+        catch (Exception ex) { Hub.Log.Error("SDK", "Optimize failed: " + ex.Message); return false; }
+    });
 
     public async Task<bool> DeleteAsync(string name, CancellationToken ct)
     {

@@ -30,7 +30,7 @@ public sealed class ApkViewModel : BusyViewModel, IPage
     {
         BrowseCommand = new RelayCommand(() =>
         {
-            var d = new OpenFileDialog { Filter = "Android packages (*.apk)|*.apk", Title = "Select APK" };
+            var d = new OpenFileDialog { Filter = "Android packages (*.apk;*.xapk;*.apks;*.apkm)|*.apk;*.xapk;*.apks;*.apkm|All files (*.*)|*.*", Title = "Select APK / XAPK / APKS" };
             if (d.ShowDialog() == true) ApkPath = d.FileName;
         });
         RefreshCommand = new AsyncCommand(OnNavigatedToAsync);
@@ -54,7 +54,7 @@ public sealed class ApkViewModel : BusyViewModel, IPage
         await RunAsync("Installing APK", async (p, ct) =>
         {
             p.Report(new SetupProgress(0, "Installing " + Path.GetFileName(ApkPath) + " on " + serial + "...", true));
-            res = await Hub.Adb.InstallApkAsync(serial, ApkPath, Replace, Downgrade, ct);
+            res = await Hub.Adb.InstallAnyAsync(serial, ApkPath, Replace, Downgrade, p, ct);
             return res.ok;
         });
         Success = res.ok; ResultText = string.IsNullOrEmpty(res.msg) ? ProgressText : res.msg;
