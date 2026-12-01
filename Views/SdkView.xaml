@@ -1,0 +1,69 @@
+<UserControl x:Class="Oliver.AndroidSimulator.Views.SdkView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Oliver.AndroidSimulator.Views">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,10,0">
+      <TextBlock Text="Android SDK Setup" Style="{StaticResource PageTitle}"/>
+      <TextBlock Text="Download and install everything OLIVER needs - no manual downloads required" Style="{StaticResource SubTitle}"/>
+
+      <Border Style="{StaticResource Card}" Margin="0,18,0,14">
+        <StackPanel>
+          <TextBlock Text="SDK Location" Style="{StaticResource CardTitle}"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox Text="{Binding SdkPath, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Grid.Column="1" Content="Browse" Command="{Binding BrowseCommand}" Style="{StaticResource GhostButton}" Margin="8,0,0,0"/>
+          </Grid>
+          <WrapPanel Margin="0,10,0,0">
+            <Button Content="Save Path" Command="{Binding SavePathCommand}" Style="{StaticResource GhostButton}"/>
+            <Button Content="Detect SDK" Command="{Binding DetectCommand}" Style="{StaticResource GhostButton}"/>
+            <Button Content="Open Folder" Command="{Binding OpenFolderCommand}" Style="{StaticResource GhostButton}"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Guided Setup" Style="{StaticResource CardTitle}"/>
+          <TextBlock Text="Installs Java (if needed), command-line tools, Platform-Tools, the Emulator and a compatible x86_64 system image, then verifies everything." Style="{StaticResource Muted}" Margin="0,0,0,12"/>
+          <WrapPanel>
+            <Button Content="Auto Setup (Recommended)" Command="{Binding AutoSetupCommand}" Style="{StaticResource NeonButton}"/>
+            <Button Content="Retry Failed Step" Command="{Binding RetryCommand}" Style="{StaticResource GhostButton}"/>
+            <Button Content="Verify" Command="{Binding VerifyCommand}" Style="{StaticResource GhostButton}"/>
+          </WrapPanel>
+          <v:OperationPanel/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Components" Style="{StaticResource CardTitle}"/>
+          <ItemsControl ItemsSource="{Binding Components}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="14,10" Margin="0,0,0,8">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/></StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontWeight="SemiBold" VerticalAlignment="Center">
+                      <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource BadBrush}"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsInstalled}" Value="True"><Setter Property="Foreground" Value="{DynamicResource GoodBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding StatusText}" Style="{StaticResource Muted}" Margin="0,4,0,10"/>
+          <WrapPanel>
+            <Button Content="Install Command-line Tools" Command="{Binding InstallToolsCommand}" Style="{StaticResource GhostButton}"/>
+            <Button Content="Install Platform-Tools" Command="{Binding InstallPlatformToolsCommand}" Style="{StaticResource GhostButton}"/>
+            <Button Content="Install Emulator" Command="{Binding InstallEmulatorCommand}" Style="{StaticResource GhostButton}"/>
+          </WrapPanel>
+          <TextBlock Text="Installation logs appear live in the Console page." Style="{StaticResource Muted}" FontSize="11"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,45 @@
+<UserControl x:Class="Oliver.AndroidSimulator.Views.VirtualizationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,10,0">
+      <TextBlock Text="Virtualization Checker" Style="{StaticResource PageTitle}"/>
+      <TextBlock Text="The emulator needs CPU virtualization and a compatible Windows hypervisor" Style="{StaticResource SubTitle}"/>
+      <Border Style="{StaticResource Card}" Margin="0,18,0,14">
+        <StackPanel>
+          <TextBlock Text="{Binding Headline}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,14"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="Processor" Style="{StaticResource Muted}" Margin="0,0,0,8"/><TextBlock Grid.Column="1" Text="{Binding Result.CpuName}" Margin="0,0,0,8"/>
+            <TextBlock Grid.Row="1" Text="CPU virtualization" Style="{StaticResource Muted}" Margin="0,0,0,8"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CpuFlagText}" Margin="0,0,0,8"/>
+            <TextBlock Grid.Row="2" Text="Hypervisor" Style="{StaticResource Muted}" Margin="0,0,0,8"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding HypervisorText}" Margin="0,0,0,8"/>
+            <TextBlock Grid.Row="3" Text="Emulator acceleration" Style="{StaticResource Muted}"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AccelText}"/>
+          </Grid>
+          <WrapPanel Margin="0,16,0,0">
+            <Button Content="Check again" Command="{Binding CheckCommand}" Style="{StaticResource NeonButton}"/>
+            <Button Content="Open Windows Features" Command="{Binding OpenFeaturesCommand}" Style="{StaticResource GhostButton}"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <Border>
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers><DataTrigger Binding="{Binding ShowInstructions}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+          </Style>
+        </Border.Style>
+        <StackPanel>
+          <TextBlock Text="How to enable virtualization" Style="{StaticResource CardTitle}"/>
+          <TextBlock Text="{Binding Instructions}" TextWrapping="Wrap" LineHeight="22"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Emulator acceleration output" Style="{StaticResource CardTitle}"/>
+          <TextBlock Text="{Binding Result.AccelOutput}" FontFamily="Consolas" FontSize="12" Style="{StaticResource Muted}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,23 @@
+<Application x:Class="Oliver.AndroidSimulator.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Oliver.AndroidSimulator.ViewModels"
+             xmlns:v="clr-namespace:Oliver.AndroidSimulator.Views"
+             StartupUri="Views/MainWindow.xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Assets/Styles.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:DevicesViewModel}"><v:DevicesView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:SdkViewModel}"><v:SdkView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ImagesViewModel}"><v:ImagesView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:VirtualizationViewModel}"><v:VirtualizationView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ApkViewModel}"><v:ApkView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:AdbViewModel}"><v:AdbView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:ConsoleViewModel}"><v:ConsoleView/></DataTemplate>
+      <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView/></DataTemplate>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

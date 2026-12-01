@@ -1,0 +1,66 @@
+<UserControl x:Class="Oliver.AndroidSimulator.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:Oliver.AndroidSimulator.Views">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,10,0">
+      <TextBlock Text="Virtual Devices" Style="{StaticResource PageTitle}"/>
+      <TextBlock Text="Create and control Android virtual phones (AVDs)" Style="{StaticResource SubTitle}"/>
+      <Grid Margin="0,18,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Card}" Margin="0,0,14,14">
+          <StackPanel>
+            <TextBlock Text="Create Virtual Android Phone" Style="{StaticResource CardTitle}"/>
+            <TextBlock Text="Name" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+            <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="Android version (installed system image)" Style="{StaticResource FieldLabel}"/>
+            <ComboBox ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}"/>
+            <TextBlock Text="Device profile" Style="{StaticResource FieldLabel}"/>
+            <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"/>
+            <TextBlock Text="Resolution" Style="{StaticResource FieldLabel}"/>
+            <ComboBox ItemsSource="{Binding Resolutions}" SelectedItem="{Binding SelectedResolution}"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <StackPanel><TextBlock Text="RAM (MB)" Style="{StaticResource FieldLabel}"/><ComboBox ItemsSource="{Binding RamOptions}" SelectedItem="{Binding RamMb}"/></StackPanel>
+              <StackPanel Grid.Column="2"><TextBlock Text="Storage (MB)" Style="{StaticResource FieldLabel}"/><ComboBox ItemsSource="{Binding StorageOptions}" SelectedItem="{Binding StorageMb}"/></StackPanel>
+            </Grid>
+            <Button Content="Create Device" Command="{Binding CreateCommand}" Style="{StaticResource NeonButton}" HorizontalAlignment="Left" Margin="0,18,0,8"/>
+            <v:OperationPanel/>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Text="Your Devices" Style="{StaticResource CardTitle}"/>
+            <ListBox Style="{StaticResource CardList}" MaxHeight="380" ItemsSource="{Binding Devices.Items}" SelectedItem="{Binding Devices.Selected, Mode=TwoWay}">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
+                      <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" FontSize="12"/>
+                      <TextBlock Text="{Binding StorageText, StringFormat=Storage: {0}}" Style="{StaticResource Muted}" FontSize="11"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center">
+                      <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsRunning}" Value="True"><Setter Property="Foreground" Value="{DynamicResource GoodBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <WrapPanel Margin="0,8,0,0">
+              <Button Content="Start" Command="{Binding StartCommand}" Style="{StaticResource NeonButton}"/>
+              <Button Content="Stop" Command="{Binding StopCommand}" Style="{StaticResource GhostButton}"/>
+              <Button Content="Restart" Command="{Binding RestartCommand}" Style="{StaticResource GhostButton}"/>
+              <Button Content="Delete" Command="{Binding DeleteCommand}" Style="{StaticResource GhostButton}"/>
+              <Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource GhostButton}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

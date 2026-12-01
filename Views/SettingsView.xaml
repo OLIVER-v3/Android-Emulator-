@@ -1,0 +1,46 @@
+<UserControl x:Class="Oliver.AndroidSimulator.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,10,0">
+      <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
+      <TextBlock Text="Leave paths empty to auto-detect them from the SDK folder" Style="{StaticResource SubTitle}"/>
+      <Border Style="{StaticResource Card}" Margin="0,18,0,14">
+        <StackPanel>
+          <TextBlock Text="Paths" Style="{StaticResource CardTitle}"/>
+          <TextBlock Text="SDK path" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox Text="{Binding SdkPath, UpdateSourceTrigger=PropertyChanged}"/><Button Grid.Column="1" Content="Browse" Command="{Binding BrowseSdkCommand}" Style="{StaticResource GhostButton}" Margin="8,0,0,0"/></Grid>
+          <TextBlock Text="Emulator path (emulator.exe)" Style="{StaticResource FieldLabel}"/>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox Text="{Binding EmulatorPath, UpdateSourceTrigger=PropertyChanged}"/><Button Grid.Column="1" Content="Browse" Command="{Binding BrowseEmulatorCommand}" Style="{StaticResource GhostButton}" Margin="8,0,0,0"/></Grid>
+          <TextBlock Text="ADB path (adb.exe)" Style="{StaticResource FieldLabel}"/>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox Text="{Binding AdbPath, UpdateSourceTrigger=PropertyChanged}"/><Button Grid.Column="1" Content="Browse" Command="{Binding BrowseAdbCommand}" Style="{StaticResource GhostButton}" Margin="8,0,0,0"/></Grid>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Defaults" Style="{StaticResource CardTitle}"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Preferred Android API" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/><ComboBox ItemsSource="{Binding ApiLevels}" SelectedItem="{Binding ApiLevel}"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Emulator RAM (MB)" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/><ComboBox ItemsSource="{Binding RamOptions}" SelectedItem="{Binding RamMb}"/></StackPanel>
+            <StackPanel Grid.Column="4"><TextBlock Text="Resolution" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/><ComboBox ItemsSource="{Binding Resolutions}" SelectedItem="{Binding Resolution}"/></StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="Theme" Style="{StaticResource CardTitle}"/>
+          <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Width="260" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </Border>
+      <WrapPanel>
+        <Button Content="Save Settings" Command="{Binding SaveCommand}" Style="{StaticResource NeonButton}"/>
+        <Button Content="Reset paths" Command="{Binding ResetCommand}" Style="{StaticResource GhostButton}"/>
+        <TextBlock Text="{Binding SavedText}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,8"/>
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,10 +1,7 @@
-*.iml
-.gradle/
-local.properties
-.idea/
-build/
-captures/
-.externalNativeBuild/
-.cxx/
-*.apk
-*.aab
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.zip
+build-errors.log
